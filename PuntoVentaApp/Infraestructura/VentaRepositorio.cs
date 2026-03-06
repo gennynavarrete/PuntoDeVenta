@@ -17,6 +17,18 @@ namespace PuntoVentaApp.Infraestructura
             _connectionString = connectionString;
         }
 
+        public async IAsyncEnumerable<Venta> GetByDateRangeAsync(DateTime startDate, DateTime endDate)
+        {
+            using (var connection = new SqlConnection(_connectionString))
+            {
+                var sql = "SELECT * FROM ventas WHERE fecha_venta BETWEEN @StartDate AND @EndDate";
+                await foreach (var venta in connection.QueryUnbufferedAsync<Venta>(sql, new { StartDate = startDate, EndDate = endDate }))
+                {
+                    yield return venta;
+                }
+            }
+        }
+         
         public async Task<int> CrearVentaAsync(Venta venta, IEnumerable<DetalleVenta> detalles)
         {
             using (var connection = new SqlConnection(_connectionString))

@@ -2,6 +2,7 @@ using Dapper;
 using Microsoft.Data.SqlClient;
 using PuntoVentaApp.Core;
 using System.Collections.Generic;
+using System.Security.Cryptography.X509Certificates;
 using System.Threading.Tasks;
 
 namespace PuntoVentaApp.Infraestructura
@@ -29,7 +30,7 @@ namespace PuntoVentaApp.Infraestructura
              using (var connection = new SqlConnection(_connectionString))
             {
                 var sql = "SELECT * FROM productos WHERE id = @Id";
-                return await connection.QueryFirstOrDefaultAsync<Producto>(sql, new { Id = id });
+                return (await connection.QueryFirstOrDefaultAsync<Producto>(sql, new { Id = id })) ?? new Producto();
             }
         }
 
@@ -39,6 +40,18 @@ namespace PuntoVentaApp.Infraestructura
             {
                  var sql = "UPDATE productos SET stock = @Stock WHERE id = @Id";
                  await connection.ExecuteAsync(sql, new { Id = id, Stock = stock });
+            }
+        }
+
+        public async IAsyncEnumerable<Producto> GetWithStockBelowThresholdAsync(int threshold)
+        {
+            using (var connection = new SqlConnection(_connectionString))
+            {
+                var sql = "SELECT * FROM productos WHERE stock <= @Threshold";
+                await foreach (var product in connection.QueryUnbufferedAsync<Producto>(sql, new { Threshold = threshold }))
+                {
+                    yield return product;
+                }
             }
         }
     }

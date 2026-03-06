@@ -36,9 +36,9 @@ namespace PuntoVentaApp.Aplicacion
             var venta = new Venta
             {
                 Folio = folio,
-                FechaVenta = DateTime.Now,
+                Fecha_venta = DateTime.Now,
                 TotalProductos = items.Sum(i => i.cantidad),
-                TotalVentas = items.Sum(i => i.producto.Precio * i.cantidad)
+                Total_ventas = items.Sum(i => i.producto.Precio * i.cantidad)
             };
 
             var detalles = items.Select(i => new DetalleVenta
